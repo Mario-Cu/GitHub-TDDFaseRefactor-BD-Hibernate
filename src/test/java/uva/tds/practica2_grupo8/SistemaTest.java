@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -29,7 +30,7 @@ class SistemaTest {
 
 		recorrido1 = new Recorrido("1","origen","destino","autobus",5,info);
 		recorrido2 = new Recorrido("2","origen","destino","autobus",5,info);
-		usuario = new Usuario("33036946E","UsuarioNormal");
+		usuario = new Usuario("12345678Z","UsuarioNormal");
 		billeteId = new BilleteId("LocNorm",1);
 	}
 	
@@ -224,7 +225,7 @@ class SistemaTest {
 	@Test
 	void testEliminarRecorridoDelSistemaNoValidoRecorridoConBilletesAsociados() {
 		Sistema sistema = new Sistema();
-		Usuario usuario = new Usuario("33036946E","UsuarioNormal");
+		Usuario usuario = new Usuario("12345678Z","UsuarioNormal");
 		Billete billete = new Billete(billeteId,recorrido1,usuario);
 		sistema.anadirRecorrido(recorrido1);
 		sistema.anadirBillete(billete);
@@ -323,7 +324,7 @@ class SistemaTest {
 	@Test
 	void testObtenerPrecioTotal() {
 		Sistema sistema = new Sistema();
-		Usuario usuario2 = new Usuario("71328961G","UsuarioNormal");
+		Usuario usuario2 = new Usuario("87654321X","UsuarioNormal");
 		sistema.anadirRecorrido(recorrido1);
 		sistema.anadirRecorrido(recorrido2);
 		sistema.comprarBilletes("LocNor1", usuario, recorrido1, 1);
@@ -367,6 +368,14 @@ class SistemaTest {
 		sistema.anadirRecorrido(recorrido3);
 		recorridosEnFecha.add(recorrido1);
 		assertEquals(recorridosEnFecha,sistema.getRecorridosPorFecha(fecha));
+	}
+	
+	@Test
+	void testObtenerRecorridoDisponiblesPorFechaConOtraInstanciaDeLaMismaFecha() {
+		Sistema sistema = new Sistema();
+		sistema.anadirRecorrido(recorrido1);
+		LocalDate mismaFecha = LocalDate.of(fecha.getYear(), fecha.getMonth(), fecha.getDayOfMonth());
+		assertEquals(List.of(recorrido1),sistema.getRecorridosPorFecha(mismaFecha));
 	}
 	
 	@Test	
