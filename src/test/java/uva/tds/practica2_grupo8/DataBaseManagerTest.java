@@ -44,8 +44,8 @@ class DataBaseManagerTest {
 		info1.setRecorrido(recorrido1);
 		recorrido2 = new Recorrido("2","origen","destino","autobus",5,info2);
 		info2.setRecorrido(recorrido2);
-		usuario1 = new Usuario("33036946E","UsuarioNormal");
-		usuario2 = new Usuario("71328961G","UsuarioNormal");
+		usuario1 = new Usuario("12345678Z","UsuarioNormal");
+		usuario2 = new Usuario("87654321X","UsuarioNormal");
 		billeteId = new BilleteId("LocNorm",1);
 		billete1 = new Billete(billeteId,recorrido1,usuario1);
 		
@@ -120,7 +120,7 @@ class DataBaseManagerTest {
 	@Test
 	void actualizarUsuarioTest() {
 		dataBaseManager.addUsuario(usuario1);
-		Usuario usuario1Nuevo = new Usuario("33036946E","UsuarioNuevo"); 
+		Usuario usuario1Nuevo = new Usuario("12345678Z","UsuarioNuevo"); 
 		dataBaseManager.actualizarUsuario(usuario1Nuevo);
 		Usuario usuarioBase = dataBaseManager.getUsuario(usuario1Nuevo.getNif());
 		assertEquals(usuario1Nuevo,(usuarioBase));
