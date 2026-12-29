@@ -333,7 +333,7 @@ public class Sistema {
 		}
 		List<Recorrido> recorridosEnFecha = new ArrayList<>();
 		for(Recorrido item: recorridos) {
-			if(item.getInfoRecorrido().getFecha() == fecha) {
+			if(item.getInfoRecorrido().getFecha().equals(fecha)) {
 				recorridosEnFecha.add(item);
 			}
 		}

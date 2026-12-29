@@ -1,88 +1,142 @@
-# Tecnologias para el Desarrollo Software
+# Train and bus ticketing, built test-first
 
-Practica: Fase REFACTOR con metodologia TDD + Implementacion BD y framework Hibernate
+[![CI](https://github.com/Mario-Cu/GitHub-TDDFaseRefactor-BD-Hibernate/actions/workflows/ci.yml/badge.svg)](https://github.com/Mario-Cu/GitHub-TDDFaseRefactor-BD-Hibernate/actions/workflows/ci.yml)
 
-## Documento Web
+A Java library that sells, reserves and refunds train and bus tickets. We built it in three stages with test-driven development: first the tests, then the code that makes them pass, and finally a refactor that added a real database with Hibernate.
 
-* [Doc](https://campusvirtual.uva.es/pluginfile.php/5433793/mod_resource/content/1/tds_23_24_practica3.pdf) - Documento guion de la practica
+It has no user interface. What it shows is the process and the tests: **214 tests, 98.4% line coverage and 98.6% branch coverage**, all run with one command.
 
- 
-## Clases que forman parte de la solucion 
-**(Acompañadas del enum EstadoBillete.java, la clase HibernateUtil y la interfaz IDatabaseManager.java)**
-- [x] Billete.java
-- [x] BilleteId.java
-- [x] DataBaseManager.java
-- [x] Recorrido.java
-- [x] InfoRecorrido.java
-- [x] Sistema.java
-- [x] Usuario.java
-- [x] SistemaPersistencia.java
-- [x] SistemaPersistenciaSinAislamiento.java
+```bash
+mvn verify
+```
 
-## Clases de tests nuevas 
+You need JDK 17 or later and Maven. The tests use an in-memory database, so there is nothing else to install or start. The coverage report is written to `target/site/jacoco/index.html`.
 
-- [x] DataBaseManagerTest.java
-- [x] SistemaPersistenciaSinAislamientoTest.java
-- [x] BilleteIdTest.java
-- [x] InfoRecorridoTest.java
+## What it does
 
-## Code to test Ratio por Clase
-**(Como no estaban en la entrega anterior, añadimos la informacion de todas las clases)** 
+- **Trips:** add, update, remove and search by date. Each trip is by train (up to 250 seats) or bus (up to 50).
+- **Tickets:** buy or refund several at once under a single booking code. Buying checks that there are enough free seats.
+- **Reservations:** hold tickets and cancel them. The in-memory version can also turn them into a purchase, and only accepts them while at least half the seats are free.
+- **Users:** identified by their NIF, the Spanish tax ID, including its check letter.
+- **Prices:** the total for a user, with 10% off train tickets.
 
+## From red to green to refactor
 
-**Clase Billete**
-* Lineas de codigo no comentadas: **73**
-* Lineas de test no comentadas: **116**
-* Code to test ratio -> **1:1.56 (1 linea de codigo equivale a 1.56 lineas de tests)**
+| Stage | What we did | Tests | Result |
+|---|---|---:|---|
+| **Red**, October to November 2023 | Wrote the tests against empty methods | 88 | 88 fail, as they should |
+| **Green**, November 2023 | Implemented the rules, and tested the persistence service with mocks | 144 | 144 pass |
+| **Refactor**, December 2023 | Added Hibernate, tested against a real database, and cleaned up the design | 213 | 213 pass |
 
-**Clase BilleteId**
-* Lineas de codigo no comentadas: **38**
-* Lineas de test no comentadas: **23**
-* Code to test ratio -> **1:0.6 (1 linea de codigo equivale a 0.6 lineas de tests)**
+We took these numbers by running the tests of each stage again. The first two stages lived in separate repositories. One more test was added in 2026, along with a fix to the search by date.
 
-**Clase DataBaseManager**
-* Lineas de codigo no comentadas: **290**
-* Lineas de test no comentadas: **303**
-* Code to test ratio -> **1:1.04 (1 linea de codigo equivale a 1.04 lineas de tests)**
+Three refactorings from Martin Fowler's catalogue shaped the final design:
 
-**Clase Recorrido**
-* Lineas de codigo no comentadas: **136**
-* Lineas de test no comentadas: **218**
-* Code to test ratio -> **1:1.6 (1 linea de codigo equivale a 1.6 lineas de tests)**
+- **Introduce Parameter Object:** date, time, seats and duration moved out of the `Recorrido` constructor into `InfoRecorrido`.
+- **Extract Method:** the long validation in that constructor became its own method.
+- **Replace Magic Number with Symbolic Constant:** the train discount in `Sistema` got a name.
 
-**Clase InfoRecorrido**
-* Lineas de codigo no comentadas: **89**
-* Lineas de test no comentadas: **77**
-* Code to test ratio -> **1:0.86 (1 linea de codigo equivale a 0.86 lineas de tests)**
+## How it is organised
 
-**Clase Sistema**
-* Lineas de codigo no comentadas: **259**
-* Lineas de test no comentadas: **463**
-* Code to test ratio -> **1:1.77 (1 linea de codigo equivale a 1.77 lineas de tests)**
+The code is in Spanish: *recorrido* is a trip, *billete* a ticket, *usuario* a user and *sistema* the system.
 
-**Clase Usuario**
-* Lineas de codigo no comentadas: **86**
-* Lineas de test no comentadas: **111**
-* Code to test ratio -> **1:1.3 (1 linea de codigo equivale a 1.3 lineas de tests)**
+The business rules exist in three versions, one for each way of testing them:
 
-**Clase SistemaPersistencia**
-* Lineas de codigo no comentadas: **94**
-* Lineas de test no comentadas: **471**
-* Code to test ratio -> **1:5 (1 linea de codigo equivale a 5 lineas de tests)**
+```mermaid
+flowchart TB
+    S["<b>Sistema</b><br/>keeps everything in memory"]
+    SP["<b>SistemaPersistencia</b><br/>tested with EasyMock"]
+    SPI["<b>SistemaPersistenciaSinAislamiento</b><br/>tested with a database"]
+    I["<b>IDatabaseManager</b><br/>interface"]
+    D["<b>DataBaseManager</b><br/>Hibernate"]
+    H[("HSQLDB")]
 
-**Clase SistemaPersistenciaSinAislamiento**
-* Lineas de codigo no comentadas: **108**
-* Lineas de test no comentadas: **344**
-* Code to test ratio -> **1:3 (1 linea de codigo equivale a 3 lineas de tests)**
+    SP --> I
+    SPI --> I
+    D -. implements .-> I
+    D --> H
+```
 
+Hibernate maps the domain to four tables:
 
-## Justificacion de refactorizaciones del catalogo Fowler aplicadas:
+```mermaid
+erDiagram
+    RECORRIDO ||--|| INFORECORRIDO : "has schedule and seats"
+    RECORRIDO ||--o{ BILLETE : "is sold as"
+    USUARIO ||--o{ BILLETE : "holds"
 
-* Introduce Parameter Object -> En la clase Recorrido hemos tenido que introducir los ultimos parametros del constructor en un objeto aparte
-* Extract Method -> En el constructor de Recorrido hemos extraido parte del fragmento de codigo y lo hemos incluido en un metodo nuevo separado para reducir la complejidad cognitiva
-* Replace Magic Number with Symbolic Constant -> En la clase Sistema hemos sustituido el valor del descuento de billete de tren por una constante TRAIN_DISCOUNT_CONSTANT
+    RECORRIDO {
+        string id PK
+        string origen "origin"
+        string destino "destination"
+        string medioTransporte "train or bus"
+        float precio "price"
+    }
+    INFORECORRIDO {
+        string recorrido_id PK, FK
+        date fecha "date"
+        time hora "time"
+        int plazasDisponibles "free seats"
+        int plazasTotales "total seats"
+        int minutos "duration"
+    }
+    BILLETE {
+        string localizador PK "booking code"
+        int numeroBillete PK "ticket number"
+        string estado "bought or reserved"
+        string ID_RECORRIDO FK
+        string NIF_USUARIO FK
+    }
+    USUARIO {
+        string nif PK "tax ID"
+        string nombre "name"
+    }
+```
 
-## Autores
-* **Mario Cobreros del Caz -- Horas Dedicadas: 12h** - [marcobr](https://gitlab.inf.uva.es/marcobr)
+## Test results
 
-* **Mario Danov Ivanov -- Horas Dedicadas: 12h** - [mardano](https://gitlab.inf.uva.es/mardano)
+This is the output of `mvn verify`, shortened to the test lines:
+
+```text
+Tests run: 50, Failures: 0, Errors: 0, Skipped: 0 -- SistemaTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0 -- BilleteTest
+Tests run: 35, Failures: 0, Errors: 0, Skipped: 0 -- DataBaseManagerTest
+Tests run: 28, Failures: 0, Errors: 0, Skipped: 0 -- RecorridoTest
+Tests run: 31, Failures: 0, Errors: 0, Skipped: 0 -- SistemaPersistenciaSinAislamientoTest
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0 -- UsuarioTest
+Tests run:  9, Failures: 0, Errors: 0, Skipped: 0 -- InfoRecorridoTest
+Tests run:  2, Failures: 0, Errors: 0, Skipped: 0 -- BilleteIdTest
+Tests run: 31, Failures: 0, Errors: 0, Skipped: 0 -- SistemaPersistenciaTest
+
+Tests run: 214, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+| Class | Lines covered | Branches covered |
+|---|---:|---:|
+| `Sistema` | 181 of 181 | 120 of 120 |
+| `DataBaseManager` | 174 of 174 | 50 of 50 |
+| `SistemaPersistenciaSinAislamiento` | 72 of 72 | 34 of 34 |
+| `SistemaPersistencia` | 63 of 63 | 36 of 36 |
+| `Recorrido` | 65 of 66 | 54 of 54 |
+| `Usuario` | 43 of 45 | 23 of 24 |
+| `InfoRecorrido` | 34 of 36 | 11 of 12 |
+| `Billete` | 29 of 31 | 17 of 18 |
+| `BilleteId` | 14 of 16 | 4 of 6 |
+| `HibernateUtil` | 6 of 8 | none |
+| `EstadoBillete` | 3 of 3 | none |
+| **Total** | **684 of 695 (98.4%)** | **349 of 354 (98.6%)** |
+
+### What the mocks did not catch
+
+`SistemaPersistencia` passes all 31 of its tests with a mocked database. Connect it to a real one, buy three tickets at once, and it fails: it saves the same ticket three times, and the primary key rejects the second. `SistemaPersistenciaSinAislamiento`, the version tested against the database, numbers each ticket and works.
+
+## Known limits
+
+- The two versions that use the database check the free seats but do not update them after a sale.
+- In those versions, a refund removes every ticket under the booking code, whatever number you ask for.
+- Outside the tests, `src/main/resources/hibernate.cfg.xml` expects an HSQLDB server on `localhost:8000`, and you need to add the HSQLDB driver yourself.
+
+## Authors
+
+[Mario Cobreros del Caz](https://github.com/Mario-Cu) and Mario Danov Ivanov, for the Software Development Technologies course at the University of Valladolid, 2023–2024.

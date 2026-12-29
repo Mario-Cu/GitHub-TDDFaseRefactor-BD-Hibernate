@@ -40,7 +40,7 @@ class SistemaPersistenciaTest {
 		recorrido1 = new Recorrido("1", "origen", "destino", "autobus", 5,info);
 		recorrido1Copia = new Recorrido("1", "origen", "destino", "autobus", 5,info);
 		recorrido2 = new Recorrido("2", "origen", "destino", "autobus", 5, info);
-		usuario = new Usuario("33036946E", "UsuarioNormal");
+		usuario = new Usuario("12345678Z", "UsuarioNormal");
 		billeteId = new BilleteId("LocNorm",1);
 	}
 
@@ -113,7 +113,7 @@ class SistemaPersistenciaTest {
 
 	@Test
 	void testEliminarRecorridoDelSistemaNoValidoRecorridoConBilletesAsociados() {
-		Usuario usuario = new Usuario("33036946E", "UsuarioNormal");
+		Usuario usuario = new Usuario("12345678Z", "UsuarioNormal");
 		Billete billete = new Billete(billeteId, recorrido1, usuario);
 		ArrayList<Billete> billetes = new ArrayList<Billete>();
 		billetes.add(billete);

@@ -46,7 +46,7 @@ class SistemaPersistenciaSinAislamientoTest {
 		info1Copia.setRecorrido(recorrido1Copia);
 		recorrido2 = new Recorrido("2", "origen", "destino", "autobus", 5, info2);
 		info2.setRecorrido(recorrido2);
-		usuario = new Usuario("33036946E", "UsuarioNormal");
+		usuario = new Usuario("12345678Z", "UsuarioNormal");
 		billeteId = new BilleteId("LocNorm",1);
 	}
 
@@ -97,7 +97,7 @@ class SistemaPersistenciaSinAislamientoTest {
 
 	@Test
 	void testEliminarRecorridoDelSistemaNoValidoRecorridoConBilletesAsociados() {
-		Usuario usuario = new Usuario("33036946E", "UsuarioNormal");
+		Usuario usuario = new Usuario("12345678Z", "UsuarioNormal");
 		Billete billete = new Billete(billeteId, recorrido1, usuario);
 		sistema.anadirRecorrido(recorrido1);
 		sistema.anadirUsario(usuario);

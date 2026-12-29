@@ -22,7 +22,7 @@ class BilleteTest {
 	
 	@BeforeEach
 	void setUp() {
-		this.usrNormal = new Usuario("33036946E","UsuarioNormal");
+		this.usrNormal = new Usuario("12345678Z","UsuarioNormal");
 		fecha = LocalDate.of(2002, 7, 18);
 		hora = LocalTime.of(12, 30);
 		info = new InfoRecorrido(fecha,hora,50,50,1);
@@ -114,7 +114,7 @@ class BilleteTest {
 	@Tag("Cobertura")
 	@Test
 	void testComparacionBilleteNoIgualesUsuariosDiferente() {
-		Usuario usrNormal2 = new Usuario("71328961G","UsuarioNormal");
+		Usuario usrNormal2 = new Usuario("87654321X","UsuarioNormal");
 		Billete billete = new Billete(id,recorridoNormal,usrNormal);
 		Billete billete2 = new Billete(id,recorridoNormal,usrNormal2);
 		assertNotEquals(billete,billete2);
